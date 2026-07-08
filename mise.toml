@@ -1,0 +1,47 @@
+[tools]
+go = "1.26"
+golangci-lint = "2.12"
+
+[env]
+# Subprojects reach the shared artifacts/ dir via a per-file symlink and embed
+# it with //go:embed. Go only follows *leaf-file* symlinks in embed patterns,
+# and only when this build-time GODEBUG is set. Applying it repo-wide here means
+# go build/test/run all work when invoked through mise.
+GODEBUG = "embedfollowsymlinks=1"
+
+[tasks."emoji-doom:run"]
+description = "Run the emoji-doom TUI"
+dir = "emoji-doom"
+run = "go run ."
+
+[tasks."emoji-doom:fmt"]
+description = "Check gofmt formatting for emoji-doom"
+dir = "emoji-doom"
+run = 'test -z "$(gofmt -l .)" || { echo "unformatted files (run gofmt -w .):"; gofmt -l .; exit 1; }'
+
+[tasks."emoji-doom:lint"]
+description = "Run golangci-lint for emoji-doom"
+dir = "emoji-doom"
+run = "golangci-lint run"
+
+[tasks."emoji-doom:test"]
+description = "Run tests for emoji-doom"
+dir = "emoji-doom"
+run = "go test ./..."
+
+[tasks."emoji-doom:check"]
+description = "Run all emoji-doom checks (fmt, lint, test)"
+depends = ["emoji-doom:fmt", "emoji-doom:lint", "emoji-doom:test"]
+
+[tasks."emoji-doom:fix"]
+description = "Auto-apply gofmt and golangci-lint fixes for emoji-doom"
+dir = "emoji-doom"
+run = ["gofmt -w .", "golangci-lint run --fix"]
+
+[tasks.check]
+description = "Run all subproject checks"
+depends = ["emoji-doom:check"]
+
+[tasks.fix]
+description = "Auto-apply fixes across subprojects"
+depends = ["emoji-doom:fix"]
