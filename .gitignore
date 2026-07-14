@@ -1,3 +1,5 @@
+.DS_Store
+
 # Binaries for programs and plugins
 *.exe
 *.exe~
@@ -23,3 +25,8 @@ go.work.sum
 
 # env file
 .env
+
+wads/*.wad
+!wads/doom1.wad
+
+notes.md
