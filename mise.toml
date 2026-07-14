@@ -10,14 +10,17 @@ golangci-lint = "2.12"
 GODEBUG = "embedfollowsymlinks=1"
 
 [tasks."emoji-doom:run"]
-description = "Run the emoji-doom TUI"
-dir = "emoji-doom"
-run = "go run ."
+description = "Run the emoji-doom TUI from the repo root, so WAD paths are root-relative (e.g. mise run emoji-doom:run wads/doom1.wad -skill 4). Extra flags pass through to the DOOM engine."
+# No `dir`: mise runs tasks from the project root, so the positional WAD path
+# and any relative args resolve against the repo root (where wads/ lives). The
+# emoji-doom Go module lives in ./emoji-doom, so build it with `go -C` to a temp
+# binary, then run that binary with the repo root as its working directory.
+run = 'go -C emoji-doom build -o "${TMPDIR:-/tmp}/emoji-doom" ./cmd/emoji-doom && "${TMPDIR:-/tmp}/emoji-doom" "$@"'
 
 [tasks."emoji-doom:fmt"]
-description = "Check gofmt formatting for emoji-doom"
+description = "Check formatting for emoji-doom"
 dir = "emoji-doom"
-run = 'test -z "$(gofmt -l .)" || { echo "unformatted files (run gofmt -w .):"; gofmt -l .; exit 1; }'
+run = "golangci-lint fmt --diff"
 
 [tasks."emoji-doom:lint"]
 description = "Run golangci-lint for emoji-doom"
@@ -34,9 +37,9 @@ description = "Run all emoji-doom checks (fmt, lint, test)"
 depends = ["emoji-doom:fmt", "emoji-doom:lint", "emoji-doom:test"]
 
 [tasks."emoji-doom:fix"]
-description = "Auto-apply gofmt and golangci-lint fixes for emoji-doom"
+description = "Auto-apply formatting and golangci-lint fixes for emoji-doom"
 dir = "emoji-doom"
-run = ["gofmt -w .", "golangci-lint run --fix"]
+run = ["golangci-lint fmt", "golangci-lint run --fix"]
 
 [tasks.check]
 description = "Run all subproject checks"
